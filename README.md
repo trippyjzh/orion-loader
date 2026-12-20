@@ -1,2 +1,3 @@
-# orion-loader
-Lightweight static zero-sleep splash loader for Orion Telegram Mini App (no backend code or secrets)
+# Orion Loader
+
+Static zero-sleep splash page for the Orion Telegram Mini App. Contains only harmless client-side HTML/CSS/JS - zero backend code, zero keys, zero secrets.
