@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>✦ ORION — در حال ورود به دنیای اوریون</title>
+  <style>
+    :root{--bg1:#060b1d;--bg2:#121b3a;--ac:#00e5ff;--ac2:#8b5cf6;--pk:#ff4d9e;--txt:#f4f7ff;--mut:#9fb0d6}
+    *{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0}
+    html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Vazirmatn",Tahoma,sans-serif;color:var(--txt);background:radial-gradient(circle at 20% 15%,rgba(139,92,246,.32),transparent 42%),radial-gradient(circle at 82% 78%,rgba(0,229,255,.24),transparent 46%),linear-gradient(160deg,var(--bg1),var(--bg2))}
+    .stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 14% 22%,#fff9,transparent),radial-gradient(1.2px 1.2px at 78% 18%,#7ef9ffaa,transparent),radial-gradient(2px 2px at 36% 74%,#c4b5fdaa,transparent),radial-gradient(1.3px 1.3px at 88% 62%,#fff8,transparent),radial-gradient(1px 1px at 56% 42%,#fff7,transparent);animation:twinkle 5s ease-in-out infinite alternate}
+    @keyframes twinkle{from{opacity:.55}to{opacity:1}}
+    #arena{position:fixed;inset:0;overflow:hidden;touch-action:none}
+    .bubble{position:absolute;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap;color:#fff;cursor:grab;background:rgba(255,255,255,.11);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);will-change:transform}
+    .bubble:active{cursor:grabbing;scale:1.08}
+    .spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;animation:pop .55s ease-out forwards}
+    @keyframes pop{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}}
+    .center-card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,88vw);text-align:center;padding:24px 20px;border-radius:26px;background:rgba(8,14,34,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:5;pointer-events:none}
+    .logo{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 0 32px rgba(0,229,255,.45);animation:pulse 2.4s ease-in-out infinite}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+    h1{font-size:21px;font-weight:900;letter-spacing:.5px}
+    .sub{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.6;min-height:40px}
+    .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:14px 0 8px}
+    .fill{height:100%;width:35%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--pk));animation:slide 1.8s ease-in-out infinite}
+    @keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+    .hint{font-size:11px;color:#b8cdf8;opacity:.9;line-height:1.5}
+    .enter-btn{display:none;margin:14px auto 0;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;color:#06101f;background:linear-gradient(135deg,var(--ac),#7ef9ff);box-shadow:0 8px 24px rgba(0,229,255,.38);pointer-events:auto;transition:transform .15s ease}
+    .enter-btn:active{transform:scale(.96)}
+    .enter-btn.show{display:inline-block}
+    @media (prefers-reduced-motion:reduce){.stars,.logo,.fill{animation:none}}
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div id="arena" aria-label="حباب‌های تعاملی دنیای اوریون"></div>
+  <div class="center-card">
+    <div class="logo">✦</div>
+    <h1>دنیای اوریون</h1>
+    <p id="tip" class="sub">داریم استودیوهای هوشمندت رو آماده می‌کنیم...</p>
+    <div class="bar"><div class="fill"></div></div>
+    <div id="status" class="hint">✨ حباب‌های دور صفحه رو با انگشتت پرتاب کن و بازی کن!</div>
+    <a id="enterBtn" class="enter-btn" href="https://orion-telegram-bot-p7k6.onrender.com/webapp/">ورود مستقیم به اوریون ✦</a>
+  </div>
+  <script>
+    const ALLOWED_ORIGIN = 'https://orion-telegram-bot-p7k6.onrender.com';
+    const DEFAULT_TARGET = ALLOWED_ORIGIN + '/webapp/';
+
+    const incoming = new URLSearchParams(location.search);
+    const rawTarget = incoming.get('target') || DEFAULT_TARGET;
+    let targetUrl;
+    try {
+      const candidate = new URL(rawTarget);
+      targetUrl = (candidate.protocol === 'https:' && candidate.origin === ALLOWED_ORIGIN)
+        ? candidate
+        : new URL(DEFAULT_TARGET);
+    } catch {
+      targetUrl = new URL(DEFAULT_TARGET);
+    }
+    incoming.forEach((val, key) => {
+      if (key !== 'target' && !targetUrl.searchParams.has(key)) {
+        targetUrl.searchParams.set(key, val);
+      }
+    });
+    if (location.hash && !targetUrl.hash) {
+      targetUrl.hash = location.hash;
+    }
+    const DEST = targetUrl.toString();
+    const enterBtn = document.getElementById('enterBtn');
+    enterBtn.href = DEST;
+
+    const TIPS = [
+      'با یک عکس رسید، هزینه رو خودکار ثبت کن و تقسیم بین دوستان رو بسپار به اوریون!',
+      'فایل‌های تا ۵۰۰ مگابایت رو بدون محدودیت ۲۰ مگ تلگرام کم‌حجم یا برش بزن!',
+      'می‌تونی متن، ویس یا لینک بفرستی و اوریون خودش ابزار مناسب رو پیشنهاد بده!',
+      'توی استودیوی خلاقیت، عکس، آهنگ و کلون صدا با ۱ لمس آماده می‌شن!',
+      'با بازی دریفت، شوتر پورتال و توپ نئونی سکه جمع کن و تم‌های ویژه باز کن!'
+    ];
+    let ti = 0;
+    setInterval(() => {
+      ti = (ti + 1) % TIPS.length;
+      document.getElementById('tip').textContent = TIPS[ti];
+    }, 2800);
+
+    const ITEMS = [
+      ['🎬 ویدیو AI', '#00e5ff'], ['🎵 موزیک', '#8b5cf6'], ['📄 PDF و اسکن', '#22c55e'],
+      ['🚀 فایل حجیم', '#38bdf8'], ['🛍 فروشگاه', '#f59e0b'], ['🎮 بازی‌ها', '#ff2a85'],
+      ['✨ Astra', '#c084fc'], ['🧠 حافظه', '#2dd4bf'], ['🍿 سینما', '#fb7185'], ['📚 مطالعه', '#39ff14']
+    ];
+    const arena = document.getElementById('arena');
+    const bubbles = ITEMS.map(([label, col], i) => {
+      const el = document.createElement('div');
+      el.className = 'bubble'; el.textContent = label; el.style.borderColor = col + '99';
+      arena.appendChild(el);
+      const w = innerWidth, h = innerHeight, ang = (i / ITEMS.length) * Math.PI * 2;
+      const b = {
+        el,
+        x: w / 2 + Math.cos(ang) * Math.min(w * 0.36, 155) - 48,
+        y: h / 2 + Math.sin(ang) * Math.min(h * 0.34, 230) - 20,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: (Math.random() - 0.5) * 1.4,
+        drag: false, lx: 0, ly: 0
+      };
+      const burst = (px, py) => {
+        for (let k = 0; k < 6; k++) {
+          const sp = document.createElement('div'); sp.className = 'spark';
+          sp.style.left = px + 'px'; sp.style.top = py + 'px'; sp.style.background = col;
+          const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 42;
+          sp.style.setProperty('--dx', Math.cos(a) * d + 'px');
+          sp.style.setProperty('--dy', Math.sin(a) * d + 'px');
+          document.body.appendChild(sp);
+          setTimeout(() => sp.remove(), 580);
+        }
+      };
+      el.addEventListener('pointerdown', (e) => {
+        b.drag = true; b.lx = e.clientX; b.ly = e.clientY;
+        el.setPointerCapture(e.pointerId); burst(e.clientX, e.clientY);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!b.drag) return;
+        const dx = e.clientX - b.lx, dy = e.clientY - b.ly;
+        b.x += dx; b.y += dy; b.vx = dx * 0.55; b.vy = dy * 0.55; b.lx = e.clientX; b.ly = e.clientY;
+      });
+      const end = () => { b.drag = false; };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+      return b;
+    });
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function step() {
+      const W = innerWidth, H = innerHeight;
+      for (const b of bubbles) {
+        if (!b.drag && !reduced) {
+          b.x += b.vx; b.y += b.vy; b.vx *= 0.996; b.vy *= 0.996;
+          if (Math.abs(b.vx) < 0.25) b.vx += (Math.random() - 0.5) * 0.08;
+          if (Math.abs(b.vy) < 0.25) b.vy += (Math.random() - 0.5) * 0.08;
+        }
+        const bw = b.el.offsetWidth || 100, bh = b.el.offsetHeight || 40;
+        if (b.x < 6) { b.x = 6; b.vx = Math.abs(b.vx); }
+        if (b.x > W - bw - 6) { b.x = W - bw - 6; b.vx = -Math.abs(b.vx); }
+        if (b.y < 6) { b.y = 6; b.vy = Math.abs(b.vy); }
+        if (b.y > H - bh - 6) { b.y = H - bh - 6; b.vy = -Math.abs(b.vy); }
+        b.el.style.transform = `translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+
+    const statusEl = document.getElementById('status');
+    const healthUrl = ALLOWED_ORIGIN + '/health';
+    let attempts = 0;
+    let done = false;
+
+    const showButton = (msg) => {
+      enterBtn.classList.add('show');
+      if (msg) statusEl.textContent = msg;
+    };
+
+    setTimeout(() => {
+      if (!done) showButton('اگر سرور آماده شده، می‌تونی مستقیم هم وارد شی ✨');
+    }, 9000);
+
+    const poll = async () => {
+      if (done) return;
+      attempts += 1;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        const r = await fetch(healthUrl, { mode: 'cors', cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(t);
+        const ct = (r.headers.get('content-type') || '').toLowerCase();
+        if (r.ok && ct.includes('application/json')) {
+          const data = await r.json().catch(() => null);
+          if (data && (data.status === 'ok' || data.status === 'degraded')) {
+            done = true;
+            statusEl.textContent = 'اوریون آماده شد! در حال ورود...';
+            location.replace(DEST);
+            return;
+          }
+        }
+      } catch {
+        // Expected while Render wakes up or before ORION_CORS_ORIGINS is enabled.
+      }
+      if (attempts === 6) {
+        showButton('سرور داره بیدار می‌شه؛ چند لحظه صبر کن یا روی دکمه بزن!');
+      } else if (attempts >= 18) {
+        showButton('برای ورود مستقیم روی دکمهٔ پایین بزن 🚀');
+      }
+      setTimeout(poll, attempts < 10 ? 2200 : 3500);
+    };
+    poll();
+  </script>
+</body>
+</html>
